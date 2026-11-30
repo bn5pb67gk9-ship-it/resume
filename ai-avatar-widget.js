@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 陳羿恬 AI 數位履歷分身小元件 (AI Digital Resume Avatar Widget)
  * 精準對齊陳羿恬履歷資料庫：企管專業、出貨組文書實務、產業分析專案與聯絡方式
  * 純前端實現，零 API Key，支援打字流式輸出與錨點導覽高亮連動
@@ -21,6 +21,14 @@
       action: {
         title: "📊 查看完整專案研究與圖表",
         btnText: "👉 前往「專案成果展示區」",
+        anchor: "#projects"
+      }
+    },
+    bep_project: {
+      text: `羿恬開發的**【商業經營損益兩平 (Break-Even) X 獲利敏感度動態試算系統】**：\n\n📌 **專案特色**：運用企業管理系 CVP 成本利潤模型與現代前端技術。\n\n📊 **預設核心指標**：\n• 🎯 **1,334 件/月**：損益兩平銷售量\n• 💰 **NT$ 200,000**：損益兩平月營業額\n• 📈 **+NT$ 60,000**：預估月淨獲利（安全邊際達 33.3%）\n\n具備 4 組即時連動滑桿、Chart.js 動態損益交叉圖表與 AI 經營決策建議！`,
+      action: {
+        title: "🚀 前往專案二與試算機",
+        btnText: "👉 查看「損益兩平試算專案」",
         anchor: "#projects"
       }
     },
@@ -52,6 +60,9 @@
 
     if (/自我介紹|是誰|背景|介紹一下|你好|嗨|hello|hi|resume|簡歷|陳羿恬|羿恬/.test(q)) {
       return 'intro';
+    }
+    if (/損益|兩平|試算|計算機|獲利|財務|敏感度|bep|break/.test(q)) {
+      return 'bep_project';
     }
     if (/產業|分析|專案|研究|成果|圖表|chart|數據|物流|倉儲|數位轉型/.test(q)) {
       return 'industry_project';
@@ -108,8 +119,9 @@
       <!-- 快速提問標籤區 (Chips) -->
       <div class="ai-chips-wrapper">
         <button class="ai-chip" data-intent="intro">💡 自我介紹</button>
-        <button class="ai-chip" data-intent="industry_project">📊 介紹你的產業分析專案</button>
-        <button class="ai-chip" data-intent="mgmt_skills">💼 你的企管核心專長</button>
+        <button class="ai-chip" data-intent="bep_project">📈 損益兩平試算專案</button>
+        <button class="ai-chip" data-intent="industry_project">📊 產業分析專案</button>
+        <button class="ai-chip" data-intent="mgmt_skills">💼 企管核心專長</button>
         <button class="ai-chip" data-intent="contact">📬 如何連絡你</button>
       </div>
 
@@ -310,3 +322,4 @@
     initWidget();
   }
 })();
+
