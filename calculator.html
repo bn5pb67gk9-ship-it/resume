@@ -1,68 +1,39 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>商業經營損益兩平 (Break-Even) X 獲利敏感度動態試算機</title>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- 載入 AI 數位分身浮動元件樣式 -->
-  <link rel="stylesheet" href="ai-avatar-widget.css">
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.0 商業多情境壓力測試 × 促銷折價決策儀表板</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-base: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-card: #ffffff;
-      --border: #e2e8f0;
-      --border-focus: #6366f1;
-      
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --text-sub: #94a3b8;
-      
-      --brand: #4f46e5;
-      --brand-hover: #4338ca;
-      --brand-light: #eef2ff;
-      --brand-border: #c7d2fe;
-      
-      --profit: #059669;
-      --profit-light: #ecfdf5;
-      --profit-border: #a7f3d0;
-      
-      --loss: #dc2626;
-      --loss-light: #fef2f2;
-      --loss-border: #fecaca;
-      
-      --warning: #d97706;
-      --warning-light: #fffbeb;
-      
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
-      --shadow-hover: 0 10px 25px -3px rgba(15, 23, 42, 0.09);
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --rose: #ef4444;
+      --rose-bg: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-font-smoothing: antialiased;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
-      line-height: 1.6;
-      padding: 24px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: 24px 16px 48px;
     }
 
     .container {
@@ -70,1288 +41,1174 @@
       margin: 0 auto;
     }
 
-    /* Top Header */
-    header.dashboard-header {
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
-      color: #ffffff;
-      border-radius: var(--radius-lg);
-      padding: 32px 36px;
-      margin-bottom: 24px;
-      box-shadow: 0 12px 30px -4px rgba(49, 46, 129, 0.25);
-      position: relative;
-      overflow: hidden;
-    }
-
-    header.dashboard-header::before {
-      content: "";
-      position: absolute;
-      top: -60px;
-      right: -60px;
-      width: 240px;
-      height: 240px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .header-top {
+    /* Header */
+    .header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 12px;
-    }
-
-    .badge-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(8px);
-      padding: 4px 12px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-
-    .scenario-picker {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-    }
-
-    .scenario-picker select {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      outline: none;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: all 0.2s;
-    }
-
-    .scenario-picker select option {
-      color: var(--text-main);
-      background: #ffffff;
-    }
-
-    .scenario-picker select:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    h1.project-title {
-      font-size: clamp(24px, 3.5vw, 34px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-      margin-bottom: 8px;
-    }
-
-    p.project-desc {
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 15px;
-      max-width: 820px;
-      line-height: 1.6;
-    }
-
-    /* KPI Summary Row */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
       margin-bottom: 24px;
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 22px 24px;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.2s, box-shadow 0.2s;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-    }
-
-    .kpi-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 12px;
-    }
-
-    .kpi-title {
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .kpi-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      background: var(--brand-light);
-      color: var(--brand);
-    }
-
-    .kpi-value-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .kpi-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(26px, 3vw, 34px);
-      font-weight: 700;
-      color: var(--text-main);
-      letter-spacing: -0.03em;
-    }
-
-    .kpi-unit {
-      font-size: 14px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .kpi-footer {
-      font-size: 12px;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      margin-top: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .kpi-card.profit-card {
-      transition: background-color 0.3s, border-color 0.3s;
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 20px;
-    }
-
-    .status-profit {
-      background: var(--profit-light);
-      color: var(--profit);
-      border: 1px solid var(--profit-border);
-    }
-
-    .status-loss {
-      background: var(--loss-light);
-      color: var(--loss);
-      border: 1px solid var(--loss-border);
-    }
-
-    /* Main Content Layout: Left Controls, Right Chart & Advice */
-    .dashboard-layout {
-      display: grid;
-      grid-template-columns: 380px minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    /* Controls Panel */
-    .controls-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .panel-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
+      padding-bottom: 20px;
       border-bottom: 1px solid var(--border);
     }
 
-    .panel-heading h2 {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
+    .brand-badge {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .reset-btn {
       font-size: 12px;
-      color: var(--brand);
-      background: var(--brand-light);
-      border: 1px solid var(--brand-border);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.14);
       padding: 4px 10px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-
-    .reset-btn:hover {
-      background: var(--brand);
-      color: #fff;
-    }
-
-    .param-group {
-      margin-bottom: 22px;
-    }
-
-    .param-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .param-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      border-radius: 999px;
       margin-bottom: 8px;
     }
 
-    .param-label {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
-    .param-desc {
-      font-size: 11.5px;
+    .subtitle {
       color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .param-input-wrap {
-      display: flex;
-      align-items: center;
-      background: var(--bg-base);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 4px 8px;
-      width: 140px;
-      transition: border-color 0.2s;
-    }
-
-    .param-input-wrap:focus-within {
-      border-color: var(--border-focus);
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-    }
-
-    .param-input-prefix {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-right: 4px;
-      font-weight: 600;
-    }
-
-    .param-input-wrap input[type="number"] {
-      border: none;
-      background: transparent;
-      outline: none;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-main);
-      width: 100%;
-      text-align: right;
-    }
-
-    .param-input-suffix {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-left: 4px;
-    }
-
-    .slider-track-wrap {
-      margin-top: 8px;
-      position: relative;
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 9999px;
-      background: #e2e8f0;
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--brand);
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-      cursor: pointer;
-      transition: transform 0.15s, background-color 0.15s;
-    }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-      background: var(--brand-hover);
-    }
-
-    .slider-scale {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-sub);
+      font-size: 0.92rem;
       margin-top: 4px;
-      font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Right Main Panel */
-    .main-analytics {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    /* Chart Card */
-    .chart-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .chart-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .chart-header-left h3 {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .chart-header-left p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .chart-legends {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 12.5px;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 500;
-    }
-
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .chart-canvas-container {
-      position: relative;
-      height: 340px;
-      width: 100%;
-    }
-
-    /* AI Executive Advisor Box */
-    .advisor-card {
-      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-      border: 1px solid var(--border);
-      border-left: 5px solid var(--brand);
-      border-radius: var(--radius-md);
-      padding: 20px 24px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .advisor-card.profitable {
-      border-left-color: var(--profit);
-      background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
-    }
-
-    .advisor-card.deficit {
-      border-left-color: var(--loss);
-      background: linear-gradient(135deg, #fff1f2 0%, #fef2f2 100%);
-    }
-
-    .advisor-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .advisor-tag {
+    .btn-print {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--brand);
-    }
-
-    .advisor-card.profitable .advisor-tag { color: var(--profit); }
-    .advisor-card.deficit .advisor-tag { color: var(--loss); }
-
-    .advisor-text {
-      font-size: 14.5px;
-      font-weight: 600;
-      line-height: 1.6;
-      color: var(--text-main);
-      margin-bottom: 10px;
-    }
-
-    .advisor-detail-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed rgba(0, 0, 0, 0.08);
-    }
-
-    .adv-pill {
-      background: rgba(255, 255, 255, 0.8);
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-    }
-
-    .adv-pill-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .adv-pill-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-top: 2px;
-    }
-
-    /* Sensitivity Table */
-    .sensitivity-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 22px 24px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .sensitivity-card h4 {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
       gap: 8px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .sensitivity-card p {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 14px;
+    .btn-print:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.5);
     }
 
-    .table-scroll {
+    /* Tab Navigation */
+    .tabs-bar {
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      width: fit-content;
+      max-width: 100%;
       overflow-x: auto;
     }
 
-    table.sens-table {
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Inputs */
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-group:last-child { margin-bottom: 0; }
+
+    .input-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .input-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .number-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0 12px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s;
+    }
+
+    .number-input-wrap:focus-within {
+      border-color: var(--primary);
+    }
+
+    .unit-prefix {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-right: 6px;
+    }
+
+    .number-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.02rem;
+      font-weight: 700;
+      padding: 9px 0;
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .text-emerald { color: var(--emerald); }
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+    .text-primary { color: #60a5fa; }
+
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--rose-bg);
+      border: 1px solid var(--rose);
+      color: #fecaca;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .alert-banner.show { display: flex; }
+
+    .alert-title {
+      font-weight: 800;
+      color: #fca5a5;
+      margin-bottom: 2px;
+    }
+
+    /* Module A: 3 Scenarios */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .scenario-grid { grid-template-columns: 1fr; }
+    }
+
+    .scenario-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .scenario-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+
+    .scenario-card.best::before { background: var(--emerald); }
+    .scenario-card.base::before { background: var(--primary); }
+    .scenario-card.worst::before { background: var(--rose); }
+
+    .scenario-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .scenario-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .scenario-assumptions {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .risk-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .risk-low { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .risk-mid { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .risk-high { background: var(--rose-bg); color: var(--rose); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+      font-size: 0.9rem;
+    }
+
+    .metric-row:last-child { border-bottom: none; }
+    .metric-label { color: var(--text-muted); }
+    .metric-val { font-weight: 700; font-size: 0.98rem; }
+
+    /* Module B: Promo Sensitivity */
+    .promo-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .promo-layout { grid-template-columns: 1fr; }
+    }
+
+    .discount-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .discount-btn {
+      flex: 1;
+      min-width: 78px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .discount-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .discount-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .hero-metric {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .hero-metric.danger {
+      background: var(--rose-bg);
+      border-color: var(--rose);
+    }
+
+    .hero-metric-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .hero-metric-val {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .promo-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
-      text-align: center;
+      font-size: 0.88rem;
+      margin-top: 8px;
     }
 
-    table.sens-table th, table.sens-table td {
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace;
+    .promo-table th, .promo-table td {
+      padding: 10px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
     }
 
-    table.sens-table th {
-      background: var(--bg-base);
+    .promo-table th:first-child, .promo-table td:first-child {
+      text-align: left;
+    }
+
+    .promo-table th {
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 12px;
+      font-size: 0.8rem;
     }
 
-    table.sens-table td.highlight-cell {
-      outline: 2px solid var(--brand);
-      font-weight: 700;
-      background: var(--brand-light);
+    .promo-table tr.selected-row {
+      background: rgba(59, 130, 246, 0.12);
     }
 
-    .cell-profit { color: var(--profit); font-weight: 600; }
-    .cell-loss { color: var(--loss); font-weight: 600; }
-
-    footer.dashboard-footer {
-      margin-top: 36px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
-      padding-top: 20px;
+    /* Print Header (hidden on screen) */
+    .print-meta {
+      display: none;
     }
 
-    /* Responsive */
-    @media (max-width: 1024px) {
-      .dashboard-layout {
-        grid-template-columns: 1fr;
+    /* Print CSS */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
       }
-      .controls-card {
-        order: 1;
-      }
-      .main-analytics {
-        order: 2;
-      }
-    }
 
-    @media (max-width: 768px) {
-      .kpi-grid {
-        grid-template-columns: 1fr;
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
       }
-      .advisor-detail-grid {
-        grid-template-columns: 1fr;
+
+      .tabs-bar,
+      .btn-print,
+      input[type="range"] {
+        display: none !important;
       }
-      header.dashboard-header {
-        padding: 24px 20px;
+
+      .print-meta {
+        display: block;
+        font-size: 12px;
+        color: #4b5563;
+        margin-bottom: 12px;
       }
-      .chart-canvas-container {
-        height: 280px;
+
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 24px;
+      }
+
+      .card, .scenario-card, .kpi-box, .hero-metric {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      .scenario-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+
+      .grid-2, .promo-layout {
+        grid-template-columns: 1fr !important;
+      }
+
+      .number-input-wrap {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .number-input {
+        color: #111827 !important;
+      }
+
+      .kpi-label, .kpi-sub, .metric-label, .scenario-assumptions, .subtitle, .input-hint, .hero-metric-label {
+        color: #475569 !important;
+      }
+
+      .alert-banner.show {
+        background: #fef2f2 !important;
+        color: #991b1b !important;
+        border-color: #dc2626 !important;
+      }
+
+      .page-break {
+        page-break-before: always;
       }
     }
   </style>
 </head>
 <body>
-
-<div class="container">
-  
-  <!-- 頂部專案與財務指標概覽 Header -->
-  <header class="dashboard-header">
-    <div class="header-top">
-      <span class="badge-tag">
-        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-        企業財務決策模型 · Break-Even Analysis
-      </span>
-      <div class="scenario-picker">
-        <label for="scenarioSelect">快速切換商業主題：</label>
-        <select id="scenarioSelect" onchange="applyScenario(this.value)">
-          <option value="beauty">美業專業工作室／護膚沙龍 (預設)</option>
-          <option value="tea">智慧手搖茶飲／外帶門市</option>
-          <option value="ecommerce">電商美妝網拍／出貨倉儲</option>
-          <option value="camp">寵物友善精緻露營區</option>
-        </select>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="brand-badge">CSO 商業決策系統 v2.0</div>
+        <h1>商業多情境壓力測試 × 促銷折價決策儀表板</h1>
+        <p class="subtitle">即時連動損益兩平模型、營運壓力測試矩陣與促銷補償銷量分析</p>
       </div>
-    </div>
-    
-    <h1 class="project-title" id="themeTitle">美業工作室 / 商業經營損益兩平 X 獲利敏感度動態試算系統</h1>
-    <p class="project-desc">
-      基於企業管理「成本—數量—利潤分析（CVP Analysis）」模型。即時計算<strong>損益兩平點（BEP）</strong>、<strong>邊際貢獻率（CM Ratio）</strong>與<strong>營運安全邊際（Margin of Safety）</strong>，為門市營運擴張、服務定價調整與各級成本管控提供具科學依據之決策支援。
-    </p>
-  </header>
+      <button class="btn-print" onclick="window.print()">
+        <span>🖨️</span> 列印 / 另存為商業決策評估 PDF
+      </button>
+    </header>
 
-  <!-- 核心計算與三大 KPI 卡片 -->
-  <section class="kpi-grid">
-    <!-- KPI 1: 損益兩平銷售量 -->
-    <div class="kpi-card">
-      <div class="kpi-header">
-        <span class="kpi-title">損益兩平銷售量 (BEP Volume)</span>
-        <div class="kpi-icon">
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+    <div class="print-meta" id="printMeta"></div>
+
+    <!-- Tab Navigation -->
+    <nav class="tabs-bar" aria-label="功能頁籤">
+      <button class="tab-btn active" data-tab="tab1">頁籤 1：損益兩平動態試算</button>
+      <button class="tab-btn" data-tab="tab2">頁籤 2：促銷折價與多情境壓力測試</button>
+    </nav>
+
+    <!-- TAB 1: Break-Even Dynamic Calculator -->
+    <section id="tab1" class="tab-panel active">
+      <div id="baseBepAlert" class="alert-banner">
+        <div>⚠️</div>
+        <div>
+          <div class="alert-title">毛利結構異常警示（無法損益兩平）</div>
+          <div>目前售價低於或等於單位變動成本，每賣出一件都在虧損或零毛利，請立即調高售價或降低變動成本。</div>
         </div>
       </div>
-      <div class="kpi-value-wrap">
-        <span class="kpi-value" id="bepQuantityDisplay">1,334</span>
-        <span class="kpi-unit">件 或 次 / 月</span>
-      </div>
-      <div class="kpi-footer">
-        <span>單位邊際貢獻 (P - VC)</span>
-        <strong id="unitCmDisplay">NT$ 90 /件</strong>
-      </div>
-    </div>
 
-    <!-- KPI 2: 損益兩平營業額 -->
-    <div class="kpi-card">
-      <div class="kpi-header">
-        <span class="kpi-title">損益兩平營業額 (BEP Revenue)</span>
-        <div class="kpi-icon">
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <div class="grid-2">
+        <!-- Parameter Controls -->
+        <div class="card">
+          <div class="card-title">
+            <span>核心營運參數設定</span>
+            <span class="section-tag">即時同步至頁籤 2</span>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="priceInput">產品單價（售價）</label>
+              <span class="input-hint">Unit Price</span>
+            </div>
+            <div class="number-input-wrap">
+              <span class="unit-prefix">NT$</span>
+              <input id="priceInput" class="number-input" type="number" min="1" step="10" value="1000" />
+            </div>
+            <input id="priceRange" type="range" min="100" max="5000" step="10" value="1000" />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="varCostInput">單位變動成本</label>
+              <span class="input-hint">進貨 / 包裝 / 抽成</span>
+            </div>
+            <div class="number-input-wrap">
+              <span class="unit-prefix">NT$</span>
+              <input id="varCostInput" class="number-input" type="number" min="0" step="10" value="450" />
+            </div>
+            <input id="varCostRange" type="range" min="0" max="4000" step="10" value="450" />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="fixedCostInput">每月固定成本</label>
+              <span class="input-hint">租金 / 薪資 / 軟體</span>
+            </div>
+            <div class="number-input-wrap">
+              <span class="unit-prefix">NT$</span>
+              <input id="fixedCostInput" class="number-input" type="number" min="0" step="5000" value="150000" />
+            </div>
+            <input id="fixedCostRange" type="range" min="0" max="1000000" step="5000" value="150000" />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="qtyInput">預估每月銷量</label>
+              <span class="input-hint">Expected Volume</span>
+            </div>
+            <div class="number-input-wrap">
+              <span class="unit-prefix">件</span>
+              <input id="qtyInput" class="number-input" type="number" min="0" step="10" value="400" />
+            </div>
+            <input id="qtyRange" type="range" min="0" max="3000" step="10" value="400" />
+          </div>
+        </div>
+
+        <!-- KPIs + Break-even Chart -->
+        <div class="card">
+          <div class="card-title">
+            <span>基準損益兩平儀表板</span>
+            <span class="section-tag">CVP 本量利分析</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">損益兩平銷量 (BEP)</div>
+              <div class="kpi-value text-primary" id="kpiBepUnits">-</div>
+              <div class="kpi-sub" id="kpiBepRev">兩平營收：-</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">單位邊際貢獻</div>
+              <div class="kpi-value" id="kpiUnitCm">-</div>
+              <div class="kpi-sub" id="kpiCmRatio">邊際貢獻率：-</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">預估月淨利潤</div>
+              <div class="kpi-value" id="kpiNetProfit">-</div>
+              <div class="kpi-sub" id="kpiSafetyMargin">安全邊際率：-</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">預估月營收 / 總成本</div>
+              <div class="kpi-value" id="kpiRevenue">-</div>
+              <div class="kpi-sub" id="kpiTotalCost">總成本：-</div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="bepChart"></canvas>
+          </div>
         </div>
       </div>
-      <div class="kpi-value-wrap">
-        <span class="kpi-value" id="bepRevenueDisplay">NT$ 200,000</span>
-      </div>
-      <div class="kpi-footer">
-        <span>邊際貢獻率 (CM Ratio)</span>
-        <strong id="cmRatioDisplay">60.0%</strong>
-      </div>
-    </div>
+    </section>
 
-    <!-- KPI 3: 預估月淨利潤 / 虧損 (動態變色) -->
-    <div class="kpi-card profit-card" id="profitKpiCard">
-      <div class="kpi-header">
-        <span class="kpi-title">預估月淨利潤 / 虧損 (Net Profit)</span>
-        <span class="status-badge status-profit" id="profitStatusBadge">● 營運獲利</span>
-      </div>
-      <div class="kpi-value-wrap">
-        <span class="kpi-value" id="netProfitDisplay" style="color: var(--profit);">+NT$ 60,000</span>
-      </div>
-      <div class="kpi-footer">
-        <span>安全邊際率 (Margin of Safety)</span>
-        <strong id="mosRatioDisplay">33.3% (良好)</strong>
-      </div>
-    </div>
-  </section>
+    <!-- TAB 2: Scenarios & Promo Sensitivity -->
+    <section id="tab2" class="tab-panel page-break">
+      <!-- Module A -->
+      <div class="card" style="margin-bottom: 22px;">
+        <div class="card-title">
+          <span>模組 A：三大營運情境壓力測試對照表</span>
+          <span class="section-tag">樂觀 / 基準 / 悲觀</span>
+        </div>
 
-  <!-- 主控制面板與圖表佈局 -->
-  <div class="dashboard-layout">
-    
-    <!-- 左側：即時參數控制面板 (4 滑桿 + 數字輸入框) -->
-    <aside class="controls-card">
-      <div class="panel-heading">
-        <h2>
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-          即時營運參數控制
-        </h2>
-        <button class="reset-btn" type="button" onclick="resetToDefaults()">重設預設值</button>
+        <div class="scenario-grid" id="scenarioCards">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="card-title" style="margin-top: 8px;">
+          <span>三情境「淨利潤」與收支結構對比圖</span>
+          <span class="section-tag">Chart.js 群組長條圖</span>
+        </div>
+        <div class="chart-wrap" style="height: 300px;">
+          <canvas id="scenarioChart"></canvas>
+        </div>
       </div>
 
-      <!-- 參數 1: 商品平均售價 (P) -->
-      <div class="param-group">
-        <div class="param-header">
+      <!-- Module B -->
+      <div class="card">
+        <div class="card-title">
+          <span>模組 B：促銷折價敏感度分析矩陣（定價決策器）</span>
+          <span class="section-tag">促銷補償銷量成長率</span>
+        </div>
+
+        <div id="promoDangerAlert" class="alert-banner">
+          <div>🚨</div>
           <div>
-            <div class="param-label">商品 / 服務平均售價 (P)</div>
-            <div class="param-desc">每件商品單價或服務單次客單價</div>
-          </div>
-          <div class="param-input-wrap">
-            <span class="param-input-prefix">NT$</span>
-            <input type="number" id="numPrice" min="10" max="5000" step="5" value="150" oninput="syncControl('price', this.value)">
+            <div class="alert-title">毛利不足警示！</div>
+            <div id="promoDangerText">打折後售價已低於或等於單位變動成本，每賣一件即產生毛利虧損，銷量衝再高也無法補回原有利潤！</div>
           </div>
         </div>
-        <div class="slider-track-wrap">
-          <input type="range" id="rangePrice" min="50" max="1000" step="5" value="150" oninput="syncControl('price', this.value)">
-        </div>
-        <div class="slider-scale">
-          <span>NT$ 50</span>
-          <span>NT$ 500</span>
-          <span>NT$ 1,000</span>
-        </div>
-      </div>
 
-      <!-- 參數 2: 單位變動成本 (VC) -->
-      <div class="param-group">
-        <div class="param-header">
+        <div class="promo-layout">
+          <!-- Left: Interactive Discount Selector & Hero Result -->
           <div>
-            <div class="param-label">單位變動成本 (VC)</div>
-            <div class="param-desc">食材包材、原料耗材、運費分攤</div>
-          </div>
-          <div class="param-input-wrap">
-            <span class="param-input-prefix">NT$</span>
-            <input type="number" id="numVc" min="0" max="4000" step="5" value="60" oninput="syncControl('vc', this.value)">
-          </div>
-        </div>
-        <div class="slider-track-wrap">
-          <input type="range" id="rangeVc" min="10" max="600" step="5" value="60" oninput="syncControl('vc', this.value)">
-        </div>
-        <div class="slider-scale">
-          <span>NT$ 10</span>
-          <span>NT$ 300</span>
-          <span>NT$ 600</span>
-        </div>
-      </div>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">
+              選擇促銷折扣方案，系統將即時計算維持原利潤所需的銷量補償門檻：
+            </p>
+            <div class="discount-pills" id="discountPills">
+              <button class="discount-btn" data-discount="0.95">95 折</button>
+              <button class="discount-btn active" data-discount="0.90">9 折</button>
+              <button class="discount-btn" data-discount="0.85">85 折</button>
+              <button class="discount-btn" data-discount="0.80">8 折</button>
+              <button class="discount-btn" data-discount="0.75">75 折</button>
+            </div>
 
-      <!-- 參數 3: 每月固定成本 (FC) -->
-      <div class="param-group">
-        <div class="param-header">
+            <div class="hero-metric" id="promoHeroBox">
+              <div class="hero-metric-label">【促銷補償銷量成長率】降價促銷後，每月銷量至少須增加：</div>
+              <div class="hero-metric-val" id="promoGrowthPct">-</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px;" id="promoVolumeDetail">-</div>
+            </div>
+
+            <div class="kpi-grid" style="margin-bottom: 0;">
+              <div class="kpi-box">
+                <div class="kpi-label">折後單價</div>
+                <div class="kpi-value text-primary" id="promoNewPrice">-</div>
+                <div class="kpi-sub" id="promoPriceDrop">單價降幅：-</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">折後單位邊際貢獻</div>
+                <div class="kpi-value" id="promoNewCm">-</div>
+                <div class="kpi-sub" id="promoNewBep">折後兩平點：-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Full Sensitivity Matrix Table -->
           <div>
-            <div class="param-label">每月固定成本 (FC)</div>
-            <div class="param-desc">店面租金、正職員工薪資、水電雜費</div>
+            <div style="font-size: 0.92rem; font-weight: 700; margin-bottom: 8px;">各折扣檔位敏感度一覽表</div>
+            <table class="promo-table">
+              <thead>
+                <tr>
+                  <th>折扣方案</th>
+                  <th>折後售價</th>
+                  <th>單位毛利</th>
+                  <th>補償銷量成長率</th>
+                  <th>需達月銷量</th>
+                </tr>
+              </thead>
+              <tbody id="promoMatrixBody">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
           </div>
-          <div class="param-input-wrap" style="width: 155px;">
-            <span class="param-input-prefix">NT$</span>
-            <input type="number" id="numFc" min="5000" max="1000000" step="1000" value="120000" oninput="syncControl('fc', this.value)">
-          </div>
-        </div>
-        <div class="slider-track-wrap">
-          <input type="range" id="rangeFc" min="20000" max="400000" step="5000" value="120000" oninput="syncControl('fc', this.value)">
-        </div>
-        <div class="slider-scale">
-          <span>NT$ 20,000</span>
-          <span>NT$ 200,000</span>
-          <span>NT$ 400,000</span>
         </div>
       </div>
-
-      <!-- 參數 4: 預估月銷售量 (Q) -->
-      <div class="param-group">
-        <div class="param-header">
-          <div>
-            <div class="param-label">預估月銷售量 (Q)</div>
-            <div class="param-desc">目標出貨量、訂單件數或服務人次</div>
-          </div>
-          <div class="param-input-wrap">
-            <input type="number" id="numQty" min="10" max="20000" step="10" value="2000" oninput="syncControl('qty', this.value)">
-            <span class="param-input-suffix">件/次</span>
-          </div>
-        </div>
-        <div class="slider-track-wrap">
-          <input type="range" id="rangeQty" min="200" max="4000" step="50" value="2000" oninput="syncControl('qty', this.value)">
-        </div>
-        <div class="slider-scale">
-          <span>200 件</span>
-          <span>2,000 件</span>
-          <span>4,000 件</span>
-        </div>
-      </div>
-
-    </aside>
-
-    <!-- 右側：損益圖表、AI 建議與敏感度矩陣 -->
-    <main class="main-analytics">
-      
-      <!-- 動態損益交叉圖表 (Chart.js) -->
-      <section class="chart-card">
-        <div class="chart-header">
-          <div class="chart-header-left">
-            <h3>
-              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-              動態損益兩平交叉模型 (Break-Even Chart)
-            </h3>
-            <p>綠線（總營收）與紅線（總成本）交叉處即為損益平衡點；懸停可查看該銷售量下的財務明細。</p>
-          </div>
-          <div class="chart-legends">
-            <div class="legend-item"><span class="legend-dot" style="background: #10b981;"></span>總營收線 (TR)</div>
-            <div class="legend-item"><span class="legend-dot" style="background: #f43f5e;"></span>總成本線 (TC)</div>
-            <div class="legend-item"><span class="legend-dot" style="background: #94a3b8;"></span>固定成本線 (FC)</div>
-          </div>
-        </div>
-        <div class="chart-canvas-container">
-          <canvas id="breakEvenChart"></canvas>
-        </div>
-      </section>
-
-      <!-- AI 經營決策建議摘要區 -->
-      <section class="advisor-card profitable" id="advisorBox">
-        <div class="advisor-header">
-          <div class="advisor-tag" id="advisorTag">
-            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            AI 企管經營決策建議
-          </div>
-          <span style="font-size: 12px; color: var(--text-muted);">CVP 營運智能診斷</span>
-        </div>
-        <p class="advisor-text" id="advisorText">
-          計算中...
-        </p>
-        <div class="advisor-detail-grid">
-          <div class="adv-pill">
-            <div class="adv-pill-label">總營業收入 (TR)</div>
-            <div class="adv-pill-val" id="advRevVal">NT$ 300,000</div>
-          </div>
-          <div class="adv-pill">
-            <div class="adv-pill-label">總變動成本 (TVC)</div>
-            <div class="adv-pill-val" id="advVcVal">NT$ 120,000</div>
-          </div>
-          <div class="adv-pill">
-            <div class="adv-pill-label">營運槓桿度 (DOL)</div>
-            <div class="adv-pill-val" id="advDolVal">3.00 倍</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 獲利敏感度動態矩陣 (Sensitivity Matrix) -->
-      <section class="sensitivity-card">
-        <h4>
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-          獲利敏感度動態矩陣 (Sensitivity Analysis)
-        </h4>
-        <p>模擬平均售價與月銷量在不同變動區間（±10%、±20%）時的預估月淨利潤變化（單位：新台幣千元）</p>
-        <div class="table-scroll">
-          <table class="sens-table" id="sensTable">
-            <!-- 動態由 JavaScript 生成 -->
-          </table>
-        </div>
-      </section>
-
-    </main>
+    </section>
   </div>
 
-  <footer class="dashboard-footer">
-    <p>商業經營損益兩平 (Break-Even) X 獲利敏感度動態試算機 · 單一純前端 HTML 規格 · 免後端即可在 GitHub Pages 順暢執行</p>
-  </footer>
+  <script>
+    // State
+    const state = {
+      price: 1000,
+      varCost: 450,
+      fixedCost: 150000,
+      qty: 400,
+      discount: 0.90
+    };
 
-</div>
+    let bepChartInstance = null;
+    let scenarioChartInstance = null;
 
-<script>
-  // 核心營運參數物件
-  let params = {
-    price: 150,     // 平均售價 P
-    vc: 60,         // 單位變動成本 VC
-    fc: 120000,     // 每月固定成本 FC
-    qty: 2000       // 預估銷售量 Q
-  };
+    // Formatting helpers
+    const fmtCurrency = (n) => {
+      const sign = n < 0 ? '-' : '';
+      return `${sign}NT$ ${Math.round(Math.abs(n)).toLocaleString('zh-TW')}`;
+    };
+    const fmtNum = (n) => Math.round(n).toLocaleString('zh-TW');
 
-  // 預設商業主題情境資料庫
-  const scenarios = {
-    beauty: {
-      title: "美業工作室 / 商業經營損益兩平 X 獲利敏感度動態試算系統",
-      price: 150,
-      vc: 60,
-      fc: 120000,
-      qty: 2000,
-      desc: "以美業門市或個人美學工作室為範本，固定成本含店面租金與人事水電，變動成本包含沙龍耗材與備品。"
-    },
-    tea: {
-      title: "智慧手搖茶飲門市 / 經營損益兩平 X 銷量敏感度試算",
-      price: 65,
-      vc: 24,
-      fc: 130000,
-      qty: 4000,
-      desc: "外帶手搖飲具備高週轉特性，低客單價搭配高杯量，精準掌握原物料與外送包材變動成本比率。"
-    },
-    ecommerce: {
-      title: "電商美妝網拍 / 倉儲出貨損益兩平 X 規模經濟試算",
-      price: 380,
-      vc: 160,
-      fc: 150000,
-      qty: 1200,
-      desc: "電商網拍核心支出在於倉儲租金、系統軟體與行銷月費，變動成本則包含商品進貨與物流包裝運費。"
-    },
-    camp: {
-      title: "寵物友善精緻露營區 / 帳數營運損益兩平動態試算",
-      price: 3600,
-      vc: 1100,
-      fc: 220000,
-      qty: 140,
-      desc: "以帳次或夜數為單位計算，固定成本涵蓋營區土地維護與全職人力，變動成本包含迎賓點心、寵物備品與清潔送洗。"
-    }
-  };
+    // Sync inputs & sliders
+    function bindControl(inputId, rangeId, key) {
+      const numEl = document.getElementById(inputId);
+      const rngEl = document.getElementById(rangeId);
 
-  let bepChart = null;
-
-  // 格式化數字為千分位
-  function formatNumber(num) {
-    return Math.round(num).toLocaleString('zh-TW');
-  }
-
-  // 格式化金額
-  function formatCurrency(num) {
-    const sign = num < 0 ? '-' : (num > 0 ? '+' : '');
-    return `${sign}NT$ ${formatNumber(Math.abs(num))}`;
-  }
-
-  // 控制項同步函數 (Slider 與 Number Input 雙向連動)
-  function syncControl(key, value) {
-    let val = parseFloat(value);
-    if (isNaN(val) || val < 0) val = 0;
-    
-    params[key] = val;
-
-    // 同步對應的 Input 與 Slider
-    if (key === 'price') {
-      document.getElementById('numPrice').value = val;
-      document.getElementById('rangePrice').value = Math.min(val, 1000);
-    } else if (key === 'vc') {
-      document.getElementById('numVc').value = val;
-      document.getElementById('rangeVc').value = Math.min(val, 600);
-    } else if (key === 'fc') {
-      document.getElementById('numFc').value = val;
-      document.getElementById('rangeFc').value = Math.min(val, 400000);
-    } else if (key === 'qty') {
-      document.getElementById('numQty').value = val;
-      document.getElementById('rangeQty').value = Math.min(val, 4000);
-    }
-
-    recalculateAndRender();
-  }
-
-  // 套用主題情境
-  function applyScenario(scenarioKey) {
-    const s = scenarios[scenarioKey];
-    if (!s) return;
-    
-    document.getElementById('themeTitle').textContent = s.title;
-    params.price = s.price;
-    params.vc = s.vc;
-    params.fc = s.fc;
-    params.qty = s.qty;
-
-    syncControl('price', s.price);
-    syncControl('vc', s.vc);
-    syncControl('fc', s.fc);
-    syncControl('qty', s.qty);
-  }
-
-  // 重設為預設值
-  function resetToDefaults() {
-    applyScenario('beauty');
-    document.getElementById('scenarioSelect').value = 'beauty';
-  }
-
-  // 核心計算與畫面更新
-  function recalculateAndRender() {
-    const { price, vc, fc, qty } = params;
-
-    // 1. 單位邊際貢獻 CM = P - VC
-    const unitCm = price - vc;
-    
-    // 2. 邊際貢獻率 CM Ratio = CM / P
-    const cmRatio = price > 0 ? (unitCm / price) * 100 : 0;
-
-    // 3. 損益兩平銷售量 BEP Quantity = FC / (P - VC)
-    let bepQty = 0;
-    let bepRev = 0;
-    let isValidCm = unitCm > 0;
-
-    if (isValidCm) {
-      bepQty = Math.ceil(fc / unitCm);
-      bepRev = bepQty * price;
-    } else {
-      bepQty = Infinity;
-      bepRev = Infinity;
-    }
-
-    // 4. 預估總營收、總成本、淨利潤
-    const totalRevenue = qty * price;
-    const totalVc = qty * vc;
-    const totalCost = fc + totalVc;
-    const netProfit = totalRevenue - totalCost;
-
-    // 5. 安全邊際率 MOS Ratio = (Q - BEP) / Q
-    let mosRatio = 0;
-    if (qty > 0 && isValidCm && bepQty !== Infinity) {
-      mosRatio = ((qty - bepQty) / qty) * 100;
-    }
-
-    // 6. 營運槓桿度 DOL = (Q * CM) / Profit
-    const totalCm = qty * unitCm;
-    let dol = netProfit > 0 ? (totalCm / netProfit) : null;
-
-    // === 更新三大 KPI 卡片 ===
-    document.getElementById('unitCmDisplay').textContent = `NT$ ${formatNumber(unitCm)} /件`;
-    document.getElementById('cmRatioDisplay').textContent = `${cmRatio.toFixed(1)}%`;
-
-    if (!isValidCm) {
-      document.getElementById('bepQuantityDisplay').textContent = "無法兩平";
-      document.getElementById('bepRevenueDisplay').textContent = "售價小於變動成本";
-    } else {
-      document.getElementById('bepQuantityDisplay').textContent = formatNumber(bepQty);
-      document.getElementById('bepRevenueDisplay').textContent = `NT$ ${formatNumber(bepRev)}`;
-    }
-
-    const netProfitEl = document.getElementById('netProfitDisplay');
-    const profitCard = document.getElementById('profitKpiCard');
-    const badgeEl = document.getElementById('profitStatusBadge');
-    const mosEl = document.getElementById('mosRatioDisplay');
-
-    netProfitEl.textContent = formatCurrency(netProfit);
-
-    if (netProfit > 0) {
-      netProfitEl.style.color = 'var(--profit)';
-      badgeEl.className = 'status-badge status-profit';
-      badgeEl.innerHTML = '● 營運獲利 (盈餘)';
-      profitCard.style.borderColor = 'var(--profit-border)';
-      mosEl.textContent = `${mosRatio.toFixed(1)}% (${mosRatio > 30 ? '高度安全' : '穩健'})`;
-    } else if (netProfit < 0) {
-      netProfitEl.style.color = 'var(--loss)';
-      badgeEl.className = 'status-badge status-loss';
-      badgeEl.innerHTML = '▲ 營運虧損 (赤字)';
-      profitCard.style.borderColor = 'var(--loss-border)';
-      mosEl.textContent = `${mosRatio.toFixed(1)}% (面臨虧損)`;
-    } else {
-      netProfitEl.style.color = 'var(--text-main)';
-      badgeEl.className = 'status-badge';
-      badgeEl.innerHTML = '— 損益平衡點';
-      profitCard.style.borderColor = 'var(--border)';
-      mosEl.textContent = '0.0% (正好兩平)';
-    }
-
-    // === 更新 AI 決策建議區 ===
-    updateAiAdvisor(unitCm, bepQty, qty, netProfit, mosRatio, totalRevenue, totalVc, dol, fc, price);
-
-    // === 更新敏感度矩陣 ===
-    renderSensitivityTable(price, vc, fc, qty);
-
-    // === 更新 Chart.js 圖表 ===
-    updateChart(price, vc, fc, qty, bepQty, bepRev, isValidCm);
-  }
-
-  // 動態 AI 企管決策建議生成
-  function updateAiAdvisor(unitCm, bepQty, qty, netProfit, mosRatio, totalRev, totalVc, dol, fc, price) {
-    const box = document.getElementById('advisorBox');
-    const tag = document.getElementById('advisorTag');
-    const textEl = document.getElementById('advisorText');
-    
-    document.getElementById('advRevVal').textContent = `NT$ ${formatNumber(totalRev)}`;
-    document.getElementById('advVcVal').textContent = `NT$ ${formatNumber(totalVc)}`;
-    document.getElementById('advDolVal').textContent = dol ? `${dol.toFixed(2)} 倍` : '無 (虧損或兩平)';
-
-    if (unitCm <= 0) {
-      box.className = 'advisor-card deficit';
-      tag.innerHTML = '⚠️ 嚴重警訊：毛利倒掛';
-      textEl.innerHTML = `當前<strong>單位變動成本（NT$ ${params.vc}）高於或等於平均售價（NT$ ${price}）</strong>，每多賣一件即擴大一次虧損！強烈建議立即檢討商品進貨成本、優化供應鏈或重新定價，否則無法藉由提升銷量達成損益平衡。`;
-      return;
-    }
-
-    if (netProfit < 0) {
-      box.className = 'advisor-card deficit';
-      tag.innerHTML = '▲ 營運警訊：尚未達到損益兩平點';
-      const gapQty = bepQty - qty;
-      const gapRev = gapQty * price;
-      textEl.innerHTML = `目前每月預估銷量尚距離損益兩平點差距 <strong>${formatNumber(gapQty)} 件</strong>（短少營業額約 <strong>NT$ ${formatNumber(gapRev)}</strong>）。建議優先採行「<strong>提升主力商品毛利率</strong>」或評估「<strong>適度精簡每月固定支出 NT$ ${formatNumber(fc)}</strong>」以降低營運槓桿風險。`;
-    } else if (mosRatio < 20) {
-      box.className = 'advisor-card';
-      tag.innerHTML = '⚡ 獲利臨界：安全邊際偏低';
-      textEl.innerHTML = `目前處於獲利狀態，但<strong>安全邊際率僅 ${mosRatio.toFixed(1)}%</strong>，代表市場需求若微幅萎縮即可能轉盈為虧。建議強化顧客回購率、建立組合銷售提高平均客單價，並建立至少 3 個月的現金流緩衝儲備。`;
-    } else {
-      box.className = 'advisor-card profitable';
-      tag.innerHTML = '✓ 營運穩健：安全邊際健康達標';
-      textEl.innerHTML = `當前<strong>安全邊際高達 ${mosRatio.toFixed(1)}%</strong>，每月預估淨利達 <strong>${formatCurrency(netProfit)}</strong>，營運體質優良具備抗風險韌性！在固定成本穩定下，營運槓桿度為 ${dol ? dol.toFixed(2) : '3.0'} 倍，可積極透過行銷投放擴大銷售規模以倍增淨獲利。`;
-    }
-  }
-
-  // 獲利敏感度動態矩陣渲染
-  function renderSensitivityTable(price, vc, fc, qty) {
-    const table = document.getElementById('sensTable');
-    const priceDeltas = [-0.2, -0.1, 0, 0.1, 0.2]; // 售價變動率
-    const qtyDeltas = [-0.2, -0.1, 0, 0.1, 0.2];   // 銷量變動率
-
-    let html = '<thead><tr><th>銷量 \\ 售價</th>';
-    priceDeltas.forEach(pDelta => {
-      const p = Math.round(price * (1 + pDelta));
-      const pctLabel = pDelta === 0 ? '基準售價' : `${pDelta > 0 ? '+' : ''}${Math.round(pDelta * 100)}%`;
-      html += `<th>${pctLabel}<br>(NT$ ${p})</th>`;
-    });
-    html += '</tr></thead><tbody>';
-
-    qtyDeltas.forEach(qDelta => {
-      const q = Math.round(qty * (1 + qDelta));
-      const qPctLabel = qDelta === 0 ? '基準銷量' : `${qDelta > 0 ? '+' : ''}${Math.round(qDelta * 100)}%`;
-      html += `<tr><th>${qPctLabel} (${formatNumber(q)}件)</th>`;
-
-      priceDeltas.forEach(pDelta => {
-        const p = price * (1 + pDelta);
-        const simProfit = (q * (p - vc)) - fc;
-        const profitInK = Math.round(simProfit / 1000);
-        const isBaseline = (pDelta === 0 && qDelta === 0);
-        
-        let cellClass = simProfit >= 0 ? 'cell-profit' : 'cell-loss';
-        let highlightClass = isBaseline ? 'highlight-cell' : '';
-
-        const sign = simProfit > 0 ? '+' : '';
-        html += `<td class="${cellClass} ${highlightClass}">${sign}${formatNumber(profitInK)}k</td>`;
+      numEl.addEventListener('input', () => {
+        const val = Math.max(0, Number(numEl.value) || 0);
+        state[key] = val;
+        if (val <= Number(rngEl.max)) rngEl.value = val;
+        updateAll();
       });
 
-      html += '</tr>';
+      rngEl.addEventListener('input', () => {
+        const val = Number(rngEl.value);
+        state[key] = val;
+        numEl.value = val;
+        updateAll();
+      });
+    }
+
+    bindControl('priceInput', 'priceRange', 'price');
+    bindControl('varCostInput', 'varCostRange', 'varCost');
+    bindControl('fixedCostInput', 'fixedCostRange', 'fixedCost');
+    bindControl('qtyInput', 'qtyRange', 'qty');
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (bepChartInstance) bepChartInstance.resize();
+        if (scenarioChartInstance) scenarioChartInstance.resize();
+      });
     });
 
-    html += '</tbody>';
-    table.innerHTML = html;
-  }
+    // Discount pills
+    document.querySelectorAll('.discount-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.discount-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.discount = Number(btn.dataset.discount);
+        updatePromoModule();
+      });
+    });
 
-  // Chart.js 損益兩平交叉曲線圖更新
-  function updateChart(price, vc, fc, qty, bepQty, bepRev, isValidCm) {
-    const ctx = document.getElementById('breakEvenChart').getContext('2d');
-    
-    // 計算圖表 X 軸範圍 (取目前銷量與 BEP 銷量的 1.6 倍，確保能清晰呈現交叉點)
-    let maxRangeQty = Math.max(qty * 1.5, (isValidCm ? bepQty * 1.5 : 3000), 1000);
-    maxRangeQty = Math.ceil(maxRangeQty / 100) * 100;
-
-    const steps = 8;
-    const labels = [];
-    const revenueData = [];
-    const costData = [];
-    const fixedCostData = [];
-
-    for (let i = 0; i <= steps; i++) {
-      const currentQ = Math.round((maxRangeQty / steps) * i);
-      labels.push(currentQ);
-      revenueData.push(currentQ * price);
-      costData.push(fc + (currentQ * vc));
-      fixedCostData.push(fc);
+    // Core calculation helper for a given scenario
+    function calcScenario(p, v, f, q) {
+      const cm = p - v;
+      const revenue = p * q;
+      const totalCost = f + v * q;
+      const netProfit = revenue - totalCost;
+      const bepUnits = cm > 0 ? Math.ceil(f / cm) : Infinity;
+      const bepRev = cm > 0 ? bepUnits * p : Infinity;
+      return { p, v, f, q, cm, revenue, totalCost, netProfit, bepUnits, bepRev };
     }
 
-    if (bepChart) {
-      bepChart.data.labels = labels;
-      bepChart.data.datasets[0].data = revenueData;
-      bepChart.data.datasets[1].data = costData;
-      bepChart.data.datasets[2].data = fixedCostData;
-      bepChart.update();
-      return;
+    // Update Tab 1: Base Break-Even
+    function updateTab1() {
+      const { price, varCost, fixedCost, qty } = state;
+      const res = calcScenario(price, varCost, fixedCost, qty);
+      const alertEl = document.getElementById('baseBepAlert');
+
+      if (res.cm <= 0) {
+        alertEl.classList.add('show');
+      } else {
+        alertEl.classList.remove('show');
+      }
+
+      document.getElementById('kpiBepUnits').textContent =
+        res.bepUnits === Infinity ? '無法兩平' : `${fmtNum(res.bepUnits)} 件`;
+      document.getElementById('kpiBepRev').textContent =
+        res.bepRev === Infinity ? '兩平營收：-' : `兩平營收：${fmtCurrency(res.bepRev)}`;
+
+      const unitCmEl = document.getElementById('kpiUnitCm');
+      unitCmEl.textContent = fmtCurrency(res.cm);
+      unitCmEl.className = `kpi-value ${res.cm > 0 ? 'text-emerald' : 'text-rose'}`;
+      const cmRatio = price > 0 ? (res.cm / price) * 100 : 0;
+      document.getElementById('kpiCmRatio').textContent = `邊際貢獻率：${cmRatio.toFixed(1)}%`;
+
+      const profitEl = document.getElementById('kpiNetProfit');
+      profitEl.textContent = fmtCurrency(res.netProfit);
+      profitEl.className = `kpi-value ${res.netProfit >= 0 ? 'text-emerald' : 'text-rose'}`;
+
+      let safetyText = '安全邊際率：-';
+      if (res.bepUnits !== Infinity && qty > 0) {
+        const mos = ((qty - res.bepUnits) / qty) * 100;
+        safetyText = `安全邊際率：${mos.toFixed(1)}%`;
+      }
+      document.getElementById('kpiSafetyMargin').textContent = safetyText;
+
+      document.getElementById('kpiRevenue').textContent = fmtCurrency(res.revenue);
+      document.getElementById('kpiTotalCost').textContent = `總成本：${fmtCurrency(res.totalCost)}`;
+
+      renderBepChart(res);
     }
 
-    bepChart = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: labels,
-        datasets: [
-          {
-            label: '總營收 (TR = P × Q)',
-            data: revenueData,
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.08)',
-            borderWidth: 3,
-            fill: false,
-            tension: 0.1,
-            pointRadius: 4,
-            pointHoverRadius: 7,
-            pointBackgroundColor: '#10b981'
-          },
-          {
-            label: '總成本 (TC = FC + VC × Q)',
-            data: costData,
-            borderColor: '#f43f5e',
-            backgroundColor: 'rgba(244, 63, 94, 0.08)',
-            borderWidth: 3,
-            fill: false,
-            tension: 0.1,
-            pointRadius: 4,
-            pointHoverRadius: 7,
-            pointBackgroundColor: '#f43f5e'
-          },
-          {
-            label: '固定成本線 (FC)',
-            data: fixedCostData,
-            borderColor: '#94a3b8',
-            borderWidth: 2,
-            borderDash: [6, 6],
-            fill: false,
-            pointRadius: 0
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: {
-          mode: 'index',
-          intersect: false
+    function renderBepChart(res) {
+      const maxUnits = Math.max(
+        res.bepUnits !== Infinity ? Math.ceil(res.bepUnits * 1.8) : 500,
+        Math.ceil(state.qty * 1.5),
+        100
+      );
+      const steps = 6;
+      const labels = [];
+      const revData = [];
+      const costData = [];
+      const fixedData = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const u = Math.round((maxUnits / steps) * i);
+        labels.push(`${fmtNum(u)} 件`);
+        revData.push(state.price * u);
+        costData.push(state.fixedCost + state.varCost * u);
+        fixedData.push(state.fixedCost);
+      }
+
+      const ctx = document.getElementById('bepChart').getContext('2d');
+      if (bepChartInstance) bepChartInstance.destroy();
+
+      bepChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '預估總營收',
+              data: revData,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.1,
+              fill: false
+            },
+            {
+              label: '預估總成本',
+              data: costData,
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              borderWidth: 2.5,
+              tension: 0.1,
+              fill: false
+            },
+            {
+              label: '固定成本線',
+              data: fixedData,
+              borderColor: '#94a3b8',
+              borderDash: [6, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
         },
-        plugins: {
-          legend: {
-            display: false
-          },
-          tooltip: {
-            backgroundColor: 'rgba(15, 23, 42, 0.92)',
-            titleFont: { size: 13, family: 'sans-serif' },
-            bodyFont: { size: 12, family: 'monospace' },
-            padding: 12,
-            cornerRadius: 8,
-            callbacks: {
-              title: function(items) {
-                return `月銷售量：${Number(items[0].label).toLocaleString()} 件`;
-              },
-              label: function(item) {
-                return ` ${item.dataset.label.split(' ')[0]}: NT$ ${formatNumber(item.raw)}`;
-              },
-              footer: function(items) {
-                const q = Number(items[0].label);
-                const rev = q * params.price;
-                const cost = params.fc + (q * params.vc);
-                const diff = rev - cost;
-                return `預估淨損益: ${diff >= 0 ? '+' : ''}NT$ ${formatNumber(diff)}`;
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1' } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`
               }
             }
-          }
-        },
-        scales: {
-          x: {
-            title: {
-              display: true,
-              text: '每月銷售量 (件 / 次)',
-              font: { size: 12, weight: '600' },
-              color: '#64748b'
-            },
-            ticks: {
-              callback: function(val, idx) {
-                return Number(this.getLabelForValue(val)).toLocaleString();
-              },
-              font: { family: 'monospace', size: 11 }
-            },
-            grid: { color: 'rgba(226, 232, 240, 0.6)' }
           },
-          y: {
-            title: {
-              display: true,
-              text: '金額 (新台幣 NT$)',
-              font: { size: 12, weight: '600' },
-              color: '#64748b'
-            },
-            ticks: {
-              callback: function(val) {
-                if (val >= 1000000) return '$' + (val / 1000000).toFixed(1) + 'M';
-                if (val >= 1000) return '$' + (val / 1000).toFixed(0) + 'k';
-                return '$' + val;
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.4)' } },
+            y: {
+              ticks: {
+                color: '#94a3b8',
+                callback: (v) => `NT$ ${(v / 1000).toLocaleString()}k`
               },
-              font: { family: 'monospace', size: 11 }
-            },
-            grid: { color: 'rgba(226, 232, 240, 0.6)' }
+              grid: { color: 'rgba(51,65,85,0.4)' }
+            }
           }
         }
-      }
-    });
-  }
+      });
+    }
 
-  // 頁面初始化
-  document.addEventListener('DOMContentLoaded', () => {
-    recalculateAndRender();
-  });
-</script>
-<!-- 掛載 AI 數位分身浮動元件腳本 -->
-<script src="ai-avatar-widget.js"></script>
+    // Update Module A: 3 Scenarios
+    function updateScenariosModule() {
+      const { price, varCost, fixedCost, qty } = state;
+
+      const scenarios = [
+        {
+          key: 'best',
+          title: '樂觀情境 (Best Case)',
+          assumptions: '旺季銷量 +30% ｜ 規模經濟進貨成本 -10%',
+          data: calcScenario(price, varCost * 0.9, fixedCost, Math.round(qty * 1.3))
+        },
+        {
+          key: 'base',
+          title: '基準情境 (Base Case)',
+          assumptions: '維持目前設定售價、變動成本與預估銷量',
+          data: calcScenario(price, varCost, fixedCost, qty)
+        },
+        {
+          key: 'worst',
+          title: '悲觀情境 (Worst Case)',
+          assumptions: '淡季不景氣銷量 -30% ｜ 原物料/電費成本 +15%',
+          data: calcScenario(price, varCost * 1.15, fixedCost, Math.round(qty * 0.7))
+        }
+      ];
+
+      const container = document.getElementById('scenarioCards');
+      container.innerHTML = scenarios.map((sc) => {
+        const d = sc.data;
+        let riskClass = 'risk-low';
+        let riskLabel = '低風險｜獲利穩健';
+
+        if (d.netProfit < 0) {
+          riskClass = 'risk-high';
+          riskLabel = '高風險｜營運虧損';
+        } else if (d.bepUnits === Infinity || d.q < d.bepUnits * 1.15) {
+          riskClass = 'risk-mid';
+          riskLabel = '中度風險｜接近兩平';
+        }
+
+        const profitColor = d.netProfit >= 0 ? 'text-emerald' : 'text-rose';
+
+        return `
+          <div class="scenario-card ${sc.key}">
+            <div class="scenario-header">
+              <div class="scenario-name">${sc.title}</div>
+              <span class="risk-badge ${riskClass}">${riskLabel}</span>
+            </div>
+            <div class="scenario-assumptions">${sc.assumptions}（預估銷量 ${fmtNum(d.q)} 件）</div>
+            <div class="metric-row">
+              <span class="metric-label">預估營收</span>
+              <span class="metric-val">${fmtCurrency(d.revenue)}</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">總成本</span>
+              <span class="metric-val">${fmtCurrency(d.totalCost)}</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">淨利潤</span>
+              <span class="metric-val ${profitColor}">${fmtCurrency(d.netProfit)}</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">損益兩平點</span>
+              <span class="metric-val">${d.bepUnits === Infinity ? '無法兩平' : `${fmtNum(d.bepUnits)} 件`}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderScenarioChart(scenarios);
+    }
+
+    function renderScenarioChart(scenarios) {
+      const ctx = document.getElementById('scenarioChart').getContext('2d');
+      if (scenarioChartInstance) scenarioChartInstance.destroy();
+
+      const labels = scenarios.map((s) => s.title.split(' ')[0]);
+      const netProfits = scenarios.map((s) => s.data.netProfit);
+      const revenues = scenarios.map((s) => s.data.revenue);
+      const costs = scenarios.map((s) => s.data.totalCost);
+
+      scenarioChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '預估營收',
+              data: revenues,
+              backgroundColor: 'rgba(59, 130, 246, 0.75)',
+              borderRadius: 6
+            },
+            {
+              label: '總成本',
+              data: costs,
+              backgroundColor: 'rgba(148, 163, 184, 0.65)',
+              borderRadius: 6
+            },
+            {
+              label: '淨利潤',
+              data: netProfits,
+              backgroundColor: netProfits.map((v) =>
+                v >= 0 ? 'rgba(16, 185, 129, 0.88)' : 'rgba(239, 68, 68, 0.88)'
+              ),
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1' } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#cbd5e1', font: { weight: 'bold' } }, grid: { display: false } },
+            y: {
+              ticks: {
+                color: '#94a3b8',
+                callback: (v) => `NT$ ${(v / 1000).toLocaleString()}k`
+              },
+              grid: { color: 'rgba(51,65,85,0.4)' }
+            }
+          }
+        }
+      });
+    }
+
+    // Update Module B: Promo Discount Sensitivity
+    function updatePromoModule() {
+      const { price, varCost, fixedCost, qty, discount } = state;
+      const baseCm = price - varCost;
+      const newPrice = price * discount;
+      const newCm = newPrice - varCost;
+
+      const dangerAlert = document.getElementById('promoDangerAlert');
+      const heroBox = document.getElementById('promoHeroBox');
+      const growthEl = document.getElementById('promoGrowthPct');
+      const detailEl = document.getElementById('promoVolumeDetail');
+
+      document.getElementById('promoNewPrice').textContent = fmtCurrency(newPrice);
+      document.getElementById('promoPriceDrop').textContent = `單價降幅：-${((1 - discount) * 100).toFixed(0)}%`;
+
+      const newCmEl = document.getElementById('promoNewCm');
+      newCmEl.textContent = fmtCurrency(newCm);
+      newCmEl.className = `kpi-value ${newCm > 0 ? 'text-emerald' : 'text-rose'}`;
+
+      const newBep = newCm > 0 ? Math.ceil(fixedCost / newCm) : Infinity;
+      document.getElementById('promoNewBep').textContent =
+        newBep === Infinity ? '折後兩平點：無法兩平' : `折後兩平點：${fmtNum(newBep)} 件`;
+
+      if (newCm <= 0) {
+        dangerAlert.classList.add('show');
+        heroBox.classList.add('danger');
+        growthEl.textContent = '毛利不足（無法補償）';
+        growthEl.className = 'hero-metric-val text-rose';
+        detailEl.textContent = `折後單價 (${fmtCurrency(newPrice)}) 已低於或等於單位變動成本 (${fmtCurrency(varCost)})，禁止採用此折扣！`;
+      } else if (baseCm <= 0) {
+        dangerAlert.classList.remove('show');
+        heroBox.classList.add('danger');
+        growthEl.textContent = '基準毛利異常';
+        growthEl.className = 'hero-metric-val text-rose';
+        detailEl.textContent = '請先確保未打折前之單位邊際貢獻為正值。';
+      } else {
+        dangerAlert.classList.remove('show');
+        heroBox.classList.remove('danger');
+        const reqGrowthRatio = baseCm / newCm - 1;
+        const reqGrowthPct = reqGrowthRatio * 100;
+        const reqQty = Math.ceil(qty * (baseCm / newCm));
+
+        growthEl.textContent = `+${reqGrowthPct.toFixed(1)}%`;
+        growthEl.className = `hero-metric-val ${reqGrowthPct > 50 ? 'text-amber' : 'text-emerald'}`;
+        detailEl.textContent = `月銷量須從原本 ${fmtNum(qty)} 件成長至 ${fmtNum(reqQty)} 件（多賣 ${fmtNum(reqQty - qty)} 件），才能維持相同的總利潤。`;
+      }
+
+      // Render sensitivity matrix table
+      const discounts = [0.95, 0.90, 0.85, 0.80, 0.75];
+      const tbody = document.getElementById('promoMatrixBody');
+      tbody.innerHTML = discounts.map((d) => {
+        const p = price * d;
+        const cm = p - varCost;
+        const isSelected = Math.abs(d - discount) < 0.001;
+        let growthCell = '<span class="text-rose">毛利不足警示</span>';
+        let qtyCell = '-';
+
+        if (cm > 0 && baseCm > 0) {
+          const g = (baseCm / cm - 1) * 100;
+          const q = Math.ceil(qty * (baseCm / cm));
+          growthCell = `<strong class="${g > 50 ? 'text-amber' : 'text-emerald'}">+${g.toFixed(1)}%</strong>`;
+          qtyCell = `${fmtNum(q)} 件`;
+        }
+
+        return `
+          <tr class="${isSelected ? 'selected-row' : ''}">
+            <td><strong>${Math.round(d * 100)} 折</strong></td>
+            <td>${fmtCurrency(p)}</td>
+            <td class="${cm > 0 ? '' : 'text-rose'}">${fmtCurrency(cm)}</td>
+            <td>${growthCell}</td>
+            <td>${qtyCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updatePrintMeta() {
+      const now = new Date();
+      document.getElementById('printMeta').textContent =
+        `報表產出時間：${now.toLocaleString('zh-TW')} ｜ 基準設定：單價 ${fmtCurrency(state.price)} / 單位變動成本 ${fmtCurrency(state.varCost)} / 月固定成本 ${fmtCurrency(state.fixedCost)} / 預估月銷量 ${fmtNum(state.qty)} 件`;
+    }
+
+    function updateAll() {
+      updateTab1();
+      updateScenariosModule();
+      updatePromoModule();
+      updatePrintMeta();
+    }
+
+    // Initialize
+    updateAll();
+  </script>
 </body>
 </html>
