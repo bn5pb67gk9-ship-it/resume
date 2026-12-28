@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 陳羿恬 AI 數位履歷分身小元件 (AI Digital Resume Avatar Widget)
  * 精準對齊陳羿恬履歷資料庫：企管專業、出貨組文書實務、產業分析專案與聯絡方式
  * 純前端實現，零 API Key，支援打字流式輸出與錨點導覽高亮連動
@@ -32,6 +32,22 @@
         anchor: "#projects"
       }
     },
+    dashboard_project: {
+      text: `羿恬建置的**【企業財報與營運多維度戰情室 (Web BI Dashboard)】**：\n\n📌 **示範標的**：**鴻海（2317）** 2024 Q1 – 2025 Q4 近 8 季合併財報。\n\n📊 **核心數據亮點**：\n• 💰 **81,031 億元**：2025 全年累計營收（YoY +18.1%）\n• 📈 **1,893.5 億元**：2025 歸屬母公司稅後淨利\n• 🔄 **3 秒切換**：透過 SheetJS 支援匯入自家 CSV / Excel 轉換專屬看板！`,
+      action: {
+        title: "📈 開啟企業財報戰情室",
+        btnText: "👉 前往「dashboard.html」",
+        href: "dashboard.html"
+      }
+    },
+    pitch_deck: {
+      text: `羿恬製作的**【互動式商務策略提案網頁簡報 (Web Pitch Deck)】**：\n\n📌 **分析標的**：延續**鴻海（2317）**近 8 季公開財報，採麥肯錫「結論先行」顧問架構。\n\n🎯 **6 頁完整結構**：\n• Slide 1–2：封面聲明 & 3 大核心 KPI（營業利益 YoY +29.2%）\n• Slide 3：Chart.js 營收與三率雙軸互動趨勢圖\n• Slide 4–5：SWOT 四象限診斷 & Q1–Q4 策略行動方案\n• Slide 6：總結與完整官方查核出處\n\n支援鍵盤左右鍵／空白鍵翻頁、全螢幕播放與 PDF 列印匯出！`,
+      action: {
+        title: "🎨 全螢幕互動式商務提案簡報",
+        btnText: "▶ 進入全螢幕簡報 (pitch.html)",
+        href: "pitch.html"
+      }
+    },
     mgmt_skills: {
       text: `羿恬的**企管與行政核心專長**主要涵蓋以下面向：\n\n1️⃣ **現場與出貨文書整合**：熟悉出貨單據整理、出貨標籤列印核對、系統資訊登錄與 ERP/WMS 出貨模組。\n2️⃣ **細心核對與表單優化**：能精準識別異常單據，追求 SOP 標準化與作業流程效率化。\n3️⃣ **跨部門協同與高抗壓**：具備與現場主管、司機及辦公室行政流暢配合的高效溝通力。\n4️⃣ **企管與數據分析思維**：不只單純打字開單，更能運用數據圖表掌握出貨趨勢與營運效能。`,
       action: {
@@ -49,7 +65,7 @@
       }
     },
     fallback: {
-      text: `這是一個很棒的問題！我了解羿恬在**企管分析、出貨組文書實務、工作經歷與專案成果**上的完整資料。\n\n建議您可以點選上方快捷膠囊，或直接詢問：\n• 「介紹產業分析專案」\n• 「你的企管核心專長」\n• 「如何聯絡你」\n• 「查看工作經歷」`,
+      text: `這是一個很棒的問題！我了解羿恬在**企管分析、出貨組文書實務、財報戰情室與互動式商務簡報**上的完整資料。\n\n建議您可以點選上方快捷膠囊，或直接詢問：\n• 「互動式網頁簡報」\n• 「企業財報戰情室」\n• 「損益兩平試算專案」\n• 「介紹產業分析專案」\n• 「如何聯絡你」`,
       action: null
     }
   };
@@ -58,6 +74,12 @@
   function classifyIntent(query) {
     const q = query.toLowerCase().trim();
 
+    if (/簡報|提案|pitch|投影片|swot|策略|deck|ppt/.test(q)) {
+      return 'pitch_deck';
+    }
+    if (/戰情室|財報|dashboard|鴻海|2317|bi|樞紐/.test(q)) {
+      return 'dashboard_project';
+    }
     if (/自我介紹|是誰|背景|介紹一下|你好|嗨|hello|hi|resume|簡歷|陳羿恬|羿恬/.test(q)) {
       return 'intro';
     }
@@ -119,7 +141,9 @@
       <!-- 快速提問標籤區 (Chips) -->
       <div class="ai-chips-wrapper">
         <button class="ai-chip" data-intent="intro">💡 自我介紹</button>
-        <button class="ai-chip" data-intent="bep_project">📈 損益兩平試算專案</button>
+        <button class="ai-chip" data-intent="pitch_deck">🎨 互動式網頁簡報</button>
+        <button class="ai-chip" data-intent="dashboard_project">📈 財報戰情室</button>
+        <button class="ai-chip" data-intent="bep_project">🧮 損益兩平試算</button>
         <button class="ai-chip" data-intent="industry_project">📊 產業分析專案</button>
         <button class="ai-chip" data-intent="mgmt_skills">💼 企管核心專長</button>
         <button class="ai-chip" data-intent="contact">📬 如何連絡你</button>
@@ -215,17 +239,26 @@
           if (actionCard) {
             const card = document.createElement('div');
             card.className = 'ai-project-card';
-            card.innerHTML = `
-              <div class="ai-project-card-title">${actionCard.title}</div>
-              <button class="ai-jump-btn" data-target="${actionCard.anchor}">
-                ${actionCard.btnText}
-              </button>
-            `;
+            if (actionCard.href) {
+              card.innerHTML = `
+                <div class="ai-project-card-title">${actionCard.title}</div>
+                <a class="ai-jump-btn" href="${actionCard.href}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%;box-sizing:border-box;">
+                  ${actionCard.btnText}
+                </a>
+              `;
+            } else {
+              card.innerHTML = `
+                <div class="ai-project-card-title">${actionCard.title}</div>
+                <button class="ai-jump-btn" data-target="${actionCard.anchor}">
+                  ${actionCard.btnText}
+                </button>
+              `;
 
-            const jumpBtn = card.querySelector('.ai-jump-btn');
-            jumpBtn.addEventListener('click', () => {
-              handleSmoothScroll(actionCard.anchor);
-            });
+              const jumpBtn = card.querySelector('.ai-jump-btn');
+              jumpBtn.addEventListener('click', () => {
+                handleSmoothScroll(actionCard.anchor);
+              });
+            }
 
             bubble.appendChild(card);
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
